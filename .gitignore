@@ -1,0 +1,67 @@
+# Local environment and runtime credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+backend/.env
+backend/config.yaml
+backend/uploads/
+backend/tmp/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime state, logs, uploaded user data, databases and caches
+runtime/
+.tmp/
+uploads/
+resumes/
+logs/
+*.log
+*.pid
+*.rdb
+*.aof
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.tmp
+*.swp
+*~
+backups/
+backup/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/*.tsbuildinfo
+frontend/npm-debug.log*
+frontend/.env.local
+frontend/.env.*.local
+
+# Executables and compiled artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.a
+*.test
+bin/
+obj/
+
+# Acceptance screenshots are local evidence; keep text/JSON reports
+acceptance/**/*.png
+acceptance/**/*.jpg
+acceptance/**/*.jpeg
+acceptance/**/*.gif
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

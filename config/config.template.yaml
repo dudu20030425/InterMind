@@ -1,0 +1,57 @@
+# InterMind Stage 3 sanitized configuration template.
+# Copy to backend/config.yaml and provide real values through backend/.env.
+# Never commit runtime credentials.
+host: "127.0.0.1"
+port: 28895
+database:
+  driver: "mysql"
+  dsn: "opt123_intermind_app:${INTERMIND_DB_PASSWORD}@tcp(127.0.0.1:23316)/intermind?charset=utf8mb4&parseTime=true&loc=UTC"
+  max_open_conns: 20
+  max_idle_conns: 10
+  conn_max_lifetime: "1h"
+redis:
+  addr: "127.0.0.1:26381"
+  password: "${INTERMIND_REDIS_PASSWORD}"
+  db: 0
+  dial_timeout: "5s"
+  read_timeout: "3s"
+  write_timeout: "3s"
+  pool_size: 20
+  min_idle_conns: 5
+security:
+  jwt_secret: "${INTERMIND_JWT_SECRET}"
+  jwt_expiration: "24h"
+eino:
+  model: ""
+  api_key: ""
+  base_url: ""
+  max_tokens: 4096
+  temperature: 0.7
+  retry_count: 0
+  retry_delay: "0s"
+feishu:
+  enabled: false
+wechat:
+  app_id: ""
+  redirect_url: ""
+email:
+  smtp_host: ""
+  smtp_port: 0
+  smtp_user: ""
+  from_email: ""
+optimization02:
+  enabled: true
+  local:
+    mysql_schema: "intermind"
+    milvus_address: "[::1]:29530"
+    milvus_user: "opt123_intermind_rw"
+    milvus_database: "opt123_intermind"
+    collection: "private_code_intermind"
+    index_target: "intermind-local-target"
+    ollama_address: "127.0.0.1:21434"
+    embedding_model: "nomic-embed-text:v1.5"
+    embedding_digest: "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+    dimension: 768
+    max_input_bytes: 4096
+    max_batch_bytes: 16384
+    batch_size: 8

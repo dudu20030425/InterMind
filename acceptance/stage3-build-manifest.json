@@ -1,0 +1,68 @@
+{
+  "schema": "intermind-stage3-build-manifest/v1",
+  "generated_at": "2026-12-21T23:00:05.8462543+08:00",
+  "source_baseline": {
+    "directory": "D:\\Liuhongyu\\others\\miashiba\\frozen-opt78-20261221",
+    "zip": "D:\\Liuhongyu\\others\\miashiba\\frozen-opt78-20261221.zip",
+    "zip_sha256": "B6D44020D3F60CF626C1BAFF0634AD65453F87697FF39625840D6FC35D5845BE",
+    "backend_sha256": "1531B968FE62541F522660687429DC846B2E4987DFA292F0D8372AE175B0DA0C",
+    "manifest_entries": 1220,
+    "manifest_failures": 0
+  },
+  "backup": {
+    "path": "D:\\Liuhongyu\\others\\InterMind-backups\\InterMind-pre-stage3-20261221-222945.zip",
+    "sha256": "1376DAB3790C70EDE891A67C94E86713976C8AEAF743C592CBD2BAB64CC03151",
+    "bytes": 26855450,
+    "entries": 593
+  },
+  "build_toolchain": {
+    "go": "go1.24.10 windows/amd64",
+    "node": "v24.14.1",
+    "npm": "11.11.0",
+    "next": "16.5.3"
+  },
+  "source_tree_sha256": {
+    "backend": "81CB09EEBACFE18D056D4EEE6A5365A81DD2A04915DAF9F79C17154288652F0E",
+    "frontend": "95186194CF57F9AEAF2E9E0878AE3CE7CE6532C9ADB8D773F91C84A371AA7912",
+    "scripts": "E52D932F269EB6A18B5A8D0FF6480236DF74F378127944904D003EE1C08E9C15",
+    "migrations": "23C862CCD2B68D70B89AF59894F2B301D72687EB35E059500A456C2CF67C249D"
+  },
+  "artifacts": {
+    "backend": {
+      "path": "runtime\\bin\\intermind-backend.exe",
+      "bytes": 65823744,
+      "sha256": "D871626B575CA3F1A486315D8F2B33810454B5DD2FE898D38B6DF02BA76930DE"
+    },
+    "milvus_provision": {
+      "path": "runtime\\bin\\intermind-milvus-provision.exe",
+      "bytes": 23506432,
+      "sha256": "F4919EB64A4405CA36C9E1958F09058D82232E9016610CD61A3C88A5ACA62507"
+    },
+    "storage_probe": {
+      "path": "runtime\\bin\\intermind-storage-probe.exe",
+      "bytes": 23439872,
+      "sha256": "1BAE332D89A9F5B22ED263D2EB9C592A12D42665975F0F1AA55450A59F7A720C"
+    }
+  },
+  "frontend": {
+    "build_id": "IHh6Cldw76uNoFyDl_MjY",
+    "build_id_file_sha256": "63412915DBA0E55AFD058E98978E841A1BF1AACF189396808A8E98587F9F181E",
+    "routes_manifest_sha256": "D0A8B515DDD0441CAE76F7F42FA1AECA17CB764259560843A29EBDC70F404477",
+    "build_manifest_sha256": "848353F558EB05256575E59F413BD06CDD5579AD7DFD5A53A65581B8AB1B09A9",
+    "package_lock_sha256": "7B67C56DD21CAD4A386DA99CB5A22F068769B371F473B601CC4247BFA295082D",
+    "internal_api_url": "http://127.0.0.1:28895"
+  },
+  "config_templates_sha256": {
+    "config.template.yaml": "AA2FADAC75A77D8682F95762EFD78F8030498A8087D297160EF1FC48FDB33840",
+    "backend.env.template": "66BFFA6C6D858D8B1608ACAF2847E2D78F612391BF1A214996700F481846ABFE"
+  },
+  "database": {
+    "schema": "intermind",
+    "mysql_port": 23316,
+    "mysql_server_uuid": "6b301438-fbc7-11f1-851f-a0423f50d3cd",
+    "redis_port": 26381,
+    "milvus_address": "[::1]:29530",
+    "milvus_database": "opt123_intermind",
+    "milvus_collection": "private_code_intermind"
+  }
+}

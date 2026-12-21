@@ -1,0 +1,113 @@
+{
+  "startedAt": "2026-12-21T14:54:01.900Z",
+  "browser": "Microsoft Edge (headless via Playwright)",
+  "baseURL": "http://127.0.0.1:13024",
+  "account": {
+    "username": "stage3e2emxxeb2cs",
+    "email": "stage3e2emxxeb2cs@example.test"
+  },
+  "checks": [
+    {
+      "name": "登录页真实浏览器渲染",
+      "passed": true,
+      "detail": "http://127.0.0.1:13024/login"
+    },
+    {
+      "name": "注册并进入独立工作台",
+      "passed": true,
+      "detail": "/"
+    },
+    {
+      "name": "模型设置页可通过主导航访问",
+      "passed": true,
+      "detail": "/settings#models"
+    },
+    {
+      "name": "模型表单包含 模型名称",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "模型表单包含 模型 ID",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "模型表单包含 协议",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "模型表单包含 提供商",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "模型表单包含 API 基础地址",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "模型表单包含 API Key",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "未配置模型时禁止错误上传简历",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "源码 ZIP 上传、解析与索引 READY",
+      "passed": true,
+      "detail": "InterMind Stage 3 Browser Fixture 1797864841900"
+    },
+    {
+      "name": "源码项目被带入校招面试配置页",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "JD 输入契约可用",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "无授权模型时开始按钮保持禁用",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "已注册账号可退出后重新登录",
+      "passed": true,
+      "detail": "/"
+    },
+    {
+      "name": "重新登录后项目与 READY 状态持久化",
+      "passed": true,
+      "detail": "InterMind Stage 3 Browser Fixture 1797864841900"
+    },
+    {
+      "name": "浏览器无未处理页面异常",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器无关键请求失败",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "pendingManualAcceptance": [
+    "配置真实授权模型并完成模型调用：当前环境没有可用的已授权聊天模型；未提交伪造模型或假密钥。",
+    "真实简历上传与 READY：简历解析会调用默认模型，当前缺少真实模型授权。",
+    "输入 JD 后开始面试、SSE 出题、提交回答、动态追问、结束与真实报告重开：当前缺少真实模型授权，开始按钮已被前端正确禁用。"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T14:54:21.963Z",
+  "status": "passed-with-manual-pending"
+}
