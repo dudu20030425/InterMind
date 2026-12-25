@@ -1,0 +1,108 @@
+# Local infrastructure. Application processes run on the host so the backend's
+# loopback-only private-index checks remain intact.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${IM_MYSQL_ROOT:?Run scripts/local.py first}
+      MYSQL_DATABASE: intermind
+      MYSQL_USER: opt123_intermind_app
+      MYSQL_PASSWORD: ${IM_MYSQL_APP:?Run scripts/local.py first}
+    ports:
+      - "127.0.0.1:23316:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./runtime/local/bootstrap.sql:/docker-entrypoint-initdb.d/01-intermind.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" intermind -Nse 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      IM_REDIS_PASSWORD: ${IM_REDIS_PASSWORD:?Run scripts/local.py first}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$IM_REDIS_PASSWORD\""]
+    ports:
+      - "127.0.0.1:26381:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$IM_REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.18
+    environment:
+      ETCD_AUTO_COMPACTION_MODE: revision
+      ETCD_AUTO_COMPACTION_RETENTION: "1000"
+      ETCD_QUOTA_BACKEND_BYTES: "4294967296"
+      ETCD_SNAPSHOT_COUNT: "50000"
+    command: ["etcd", "-advertise-client-urls=http://etcd:2379", "-listen-client-urls=http://0.0.0.0:2379", "--data-dir=/etcd"]
+    volumes:
+      - etcd-data:/etcd
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  minio:
+    image: minio/minio:RELEASE.2024-05-28T17-19-04Z
+    environment:
+      MINIO_ROOT_USER: intermind
+      MINIO_ROOT_PASSWORD: ${IM_MINIO_PASSWORD:?Run scripts/local.py first}
+    command: ["minio", "server", "/minio_data"]
+    volumes:
+      - minio-data:/minio_data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  milvus:
+    image: milvusdb/milvus:v2.5.26
+    command: ["milvus", "run", "standalone"]
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      ETCD_ENDPOINTS: etcd:2379
+      MINIO_ADDRESS: minio:9000
+      MINIO_REGION: us-east-1
+    volumes:
+      - milvus-data:/var/lib/milvus
+      - ./runtime/local/milvus-user.yaml:/milvus/configs/user.yaml:ro
+    ports:
+      - "127.0.0.1:29530:19530"
+    depends_on:
+      etcd:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 90s
+  ollama:
+    image: ollama/ollama:0.6.8
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+    ports:
+      - "127.0.0.1:21434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+volumes:
+  mysql-data:
+  redis-data:
+  etcd-data:
+  minio-data:
+  milvus-data:
+  ollama-data:

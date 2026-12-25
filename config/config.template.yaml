@@ -1,5 +1,5 @@
-# InterMind Stage 3 sanitized configuration template.
-# Copy to backend/config.yaml and provide real values through backend/.env.
+# InterMind local configuration template.
+# The local launcher generates runtime/local/config.yaml and process environment.
 # Never commit runtime credentials.
 host: "127.0.0.1"
 port: 28895
@@ -43,7 +43,7 @@ optimization02:
   enabled: true
   local:
     mysql_schema: "intermind"
-    milvus_address: "[::1]:29530"
+    milvus_address: "127.0.0.1:29530"
     milvus_user: "opt123_intermind_rw"
     milvus_database: "opt123_intermind"
     collection: "private_code_intermind"

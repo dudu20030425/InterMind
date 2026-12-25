@@ -32,15 +32,6 @@ type Adapter struct {
 	timeout  time.Duration
 }
 
-// NewFixtureAdapter accepts only the explicit offline boundary. Production
-// construction remains unavailable until real capability validation is approved.
-func NewFixtureAdapter(b *Boundary, c BoundClient, timeout time.Duration) (*Adapter, error) {
-	if b == nil || b.production != nil || !b.registration.Target.Fixture || c.Client == nil || c.Database != b.registration.Database || timeout <= 0 || timeout > time.Minute {
-		return nil, d.ErrRequest
-	}
-	return &Adapter{b, c.Client, timeout}, nil
-}
-
 func NewLocalProductionAdapter(b *Boundary, timeout time.Duration) (*Adapter, error) {
 	if b == nil || b.production == nil || timeout <= 0 || timeout > time.Minute {
 		return nil, d.ErrRequest

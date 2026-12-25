@@ -30,8 +30,6 @@ type RetrievalRepository interface {
 	Publication(context.Context, string) (RetrievalPublication, error)
 }
 
-var _ RetrievalRepository = (*MemoryImportRepository)(nil)
-
 // The supplied model instance is bound by trusted initialization, not by a
 // provider response or document. RawQueryV1 has no prefixes or normalization;
 // compatibility with ExactChunkContentV1 is an explicit v1 model assumption.

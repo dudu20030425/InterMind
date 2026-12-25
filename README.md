@@ -1,171 +1,114 @@
 # InterMind
 
-InterMind 是独立的校招综合智能面试系统。Stage 3 已将 Opt78 冻结后端迁移到本工程，保留 InterMind 自有的 CareerHub 风格前端，并以独立 MySQL schema、Redis 实例、Milvus 命名空间和本地存储运行。
+InterMind 是面向求职准备的智能模拟面试系统。候选人可配置自己的语言模型，上传简历、项目源码及目标岗位 JD，由系统生成面试问题，在连续问答中动态追问、核验事实并输出可复盘的评估报告。
 
-## 当前架构
+## 功能
 
-```text
-浏览器
-  │  http://127.0.0.1:13024
-  ▼
-InterMind Next.js 前端
-  │  /api 服务端代理
-  ▼
-InterMind Go 后端  http://127.0.0.1:28895
-  ├─ MySQL schema: intermind
-  ├─ Redis: 127.0.0.1:26381
-  ├─ Milvus: opt123_intermind / private_code_intermind
-  └─ Ollama embedding: 127.0.0.1:21434
-```
+- **个性化面试**：结合岗位 JD、简历和项目源码规划考察主题。
+- **动态问答**：通过 SSE 流式交互，根据回答的质量和已确认的事实问题决定深入、澄清、纠错或切换主题。
+- **项目源码 RAG**：ZIP 上传、解析、版本管理、语义分块、Embedding、关键词/符号/向量检索融合及源码引用校验。
+- **双评估机制**：Quality 评估回答质量，Fact 核验可验证的事实；未知结论不作为确认错误。
+- **面试复盘**：综合评分、逐题评价、确认错误及其纠正情况、历史记录。
+- **用户与模型管理**：账号隔离，支持用户配置兼容的聊天模型 API，模型凭据加密保存。
 
-所有 InterMind 进程只监听回环地址。共享 MySQL 23316、Ollama 21434、Milvus 29530 由现有基础设施提供；一键脚本只检查它们，不启动、不重启、不停止。旧面试吧前端 13023、后端 28894 与本工程隔离。
+## 技术架构
 
-## 端口与边界
-
-| 组件 | 旧面试吧 | InterMind | 说明 |
-| --- | ---: | ---: | --- |
-| 前端 | 13023 | 13024 | Next.js 生产服务 |
-| Go 后端 | 28894 | 28895 | Opt78 独立构建 |
-| MySQL | 原业务 schema | `intermind` schema | 同机共享 MySQL 进程，业务表隔离 |
-| Redis | 旧实例 | 26381 | InterMind 自有配置、密码与数据目录 |
-| Milvus | 原数据库/集合 | `opt123_intermind` / `private_code_intermind` | 独立用户、角色与授权 |
-| Ollama | 21434 | 21434 | 仅复用既有服务 |
-
-## 目录
+| 层次 | 技术 |
+| --- | --- |
+| Web | Next.js、React、TypeScript、Tailwind CSS |
+| API | Go、Hertz、JWT、SSE |
+| 智能体 | Eino ADK、结构化输出、动态工作流 |
+| 持久化 | MySQL、Redis |
+| 私有源码检索 | Milvus、Ollama（本地 Embedding）、混合检索 |
 
 ```text
-InterMind/
-├── backend/                     # 从 Opt78 冻结源码迁移的完整 Go 后端
-├── config/
-│   ├── config.template.yaml     # 脱敏后端配置模板
-│   └── backend.env.template     # 脱敏本地环境变量模板
-├── frontend/                    # InterMind 前端与生产构建
-├── migrations/                  # Opt78 迁移 SQL
-├── scripts/
-│   ├── initialize-intermind.ps1 # 独立 schema/Redis/Milvus 初始化
-│   ├── build-intermind.ps1      # 前后端与验证工具构建
-│   ├── verify-intermind-schema.ps1
-│   └── intermind-common.ps1
-├── acceptance/                  # 真实浏览器验收证据
-├── docs/                        # 架构、存储隔离与验收报告
-├── start-intermind.ps1
-├── stop-intermind.ps1
-└── status-intermind.ps1
+Browser → Next.js (13024) → /api proxy → Hertz (28895)
+                                          ├─ Eino / 用户配置的聊天模型
+                                          ├─ MySQL / Redis
+                                          └─ 项目索引 → Ollama / Milvus
 ```
 
-## 首次初始化
+## 本地部署
 
-前置条件是共享基础设施已由现有方式运行，并且以下回环端口可达：
+本项目可以从独立克隆部署，无需其他项目目录、既有数据库或私人服务器。首次安装仍需下载标准依赖和容器镜像；完成真实 AI 面试需自行配置可用的聊天模型。
 
-- MySQL `23316`
-- Ollama `21434`
-- Milvus `29530`（Windows 侧经 `::1` 转发）
+### 1. 安装环境
 
-在 InterMind 根目录执行：
+- Git、Python 3.9+、Go 1.24.10+（使用 Go 模块声明的工具链）、Node.js 22/24 LTS 及 npm。
+- Docker Engine + Docker Compose v2（支持 `up --wait`）；Windows/macOS 可使用 Docker Desktop。
+- Poppler 的 `pdftotext` 命令加入 PATH，用于 PDF 文本提取（Linux 可安装 `poppler-utils`）。
+- 建议至少为 Docker 分配 8 GB 内存，另为 Go、Next.js 和本地 Embedding 留出可用内存及磁盘。默认端口见下表，需未被其他服务占用。
 
-```powershell
-.\scripts\initialize-intermind.ps1
+### 2. 克隆并启动
+
+```bash
+git clone https://github.com/dudu20030425/InterMind.git
+cd InterMind
+python scripts/local.py start
 ```
 
-初始化脚本会：
-
-1. 确认 `intermind` schema 尚不存在，避免覆盖已有数据。
-2. 创建独立 MySQL 用户 `opt123_intermind_app`，仅授权 `intermind.*`。
-3. 执行 Opt78 基础 schema 与六个必要 up/stage 迁移。
-4. 创建独立 Redis 配置和随机密码，端口 26381。
-5. 生成 InterMind 独立 JWT、模型密钥加密密钥、Redis/MySQL/Milvus 应用凭据。
-6. 创建 Milvus 数据库 `opt123_intermind`、集合 `private_code_intermind`、用户和最小授权。
-7. 验证 24 个必要表、`interview_verification_details` 结构、外键与对话幂等索引。
-
-初始化只写 `InterMind/backend`、`InterMind/runtime` 和新建 `intermind` schema，不复制旧用户、简历、项目或模型密钥。
-
-## 启停与状态
-
-正常启动：
+在 Linux/macOS 上若 Python 命令为 `python3`，请替换上述命令。Windows PowerShell 也可执行：
 
 ```powershell
 .\start-intermind.ps1
 ```
 
-脚本检查共享依赖后，启动 InterMind 自己的 Redis、Go 后端和 Next.js 前端。若后端或前端构建产物缺失，会先调用构建脚本；不会覆盖 28895、26381、13024 上的非 InterMind 进程。
+启动器会生成本地随机凭据，借助 Docker Compose 创建独立 MySQL、Redis、Milvus（含 etcd、MinIO）和 Ollama，初始化数据库及迁移，拉取本地 Embedding 模型并绑定实际模型摘要、初始化私有向量集合，构建并启动前后端。第一次执行可能较慢，请保留终端。服务就绪后访问 **http://127.0.0.1:13024/login**。
 
-停止：
+在页面注册账号后，前往模型设置，添加并设为默认的聊天模型（填写模型 ID、Base URL、API Key）。本仓库不附带任何真实 API Key 或模型服务账户。
 
-```powershell
-.\stop-intermind.ps1
+### 3. 状态与停止
+
+```bash
+python scripts/local.py status
+# 在启动终端按 Ctrl+C 停止前后端，再执行：
+python scripts/local.py stop
 ```
 
-只结束经进程路径/命令行确认属于 InterMind 的前端、后端和 Redis。共享 MySQL、Ollama、Milvus 与旧面试吧服务不会被停止。
+停止命令不删除数据库、向量、模型或上传数据。再次执行 start 会复用本次克隆生成的凭据与容器数据。不同工作目录使用不同 Compose 项目名；固定端口不能同时被多个实例占用。
 
-状态：
+| 服务 | 本地主机端口 |
+| --- | ---: |
+| Next.js | 13024 |
+| Go API | 28895 |
+| MySQL | 23316 |
+| Redis | 26381 |
+| Milvus | 29530 |
+| Ollama | 21434 |
 
-```powershell
-.\status-intermind.ps1
-```
+端口仅绑定回环地址，etcd、MinIO 不对宿主机发布端口。不要直接将本地开发实例暴露到公网。
 
-成功时返回 `INTERMIND_STATUS=READY`，并显示前后端、Redis、共享依赖、旧服务端口和 HTTP 探测结果。
-
-本地入口：
+## 仓库结构
 
 ```text
-http://127.0.0.1:13024/login
+InterMind/
+├── backend/        # Go HTTP API、Agent、领域模型、持久化、检索与索引
+├── frontend/       # Next.js Web 应用
+├── config/         # 无真实凭据的配置模板
+├── migrations/     # 业务数据库迁移
+├── scripts/local.py # 跨平台本地启动器
+├── compose.yaml   # 独立基础设施
+└── docs/           # 架构、API、部署与数据边界
 ```
 
-从 dudu2 访问时使用：
+- [本地部署与故障排查](docs/deployment.md)
+- [系统架构](docs/architecture.md)
+- [API 接口](docs/api-integration.md)
+- [本地数据与安全边界](docs/storage.md)
 
-```powershell
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:23024:127.0.0.1:13024 fudan-lab
+## 开发构建
+
+```bash
+cd backend
+go build .
+cd ../frontend
+npm ci
+npm run typecheck
+npm run build
 ```
 
-随后打开 `http://127.0.0.1:23024/login`。
+以上是构建检查，不代表真实模型及所有面试场景已经通过端到端验收。部署说明明确区分了服务启动检查与真实模型业务验证。
 
-## 配置与凭据
+## 许可证与来源
 
-脱敏模板位于 `config/`。运行时本地文件：
-
-- `backend/config.yaml`：从模板生成，仅使用 `${INTERMIND_*}` 引用。
-- `backend/.env`：独立密码、密钥与 MySQL server UUID。
-- `runtime/redis/redis.conf`：独立 Redis 配置，受 ACL 限制。
-- `runtime/secrets/intermind-secrets.json`：本地应用凭据，受 ACL 限制。
-- `runtime/mysql/app.cnf`：仅可访问 `intermind` 的 MySQL 客户端配置，受 ACL 限制。
-
-上述运行时文件已被 `.gitignore` 忽略，不应进入源码归档、截图或报告。模板和文档不含真实密码、JWT 密钥、模型 API Key 或 OAuth 凭据。
-
-前端非敏感配置在 `frontend/.env.local`：
-
-```dotenv
-NEXT_PUBLIC_API_BASE_URL=/api
-INTERNAL_API_URL=http://127.0.0.1:28895
-```
-
-## 构建与验证
-
-后端与辅助工具：
-
-```powershell
-.\scripts\build-intermind.ps1
-```
-
-前端：
-
-```powershell
-Set-Location .\frontend
-npm.cmd test
-npm.cmd run typecheck
-npm.cmd run lint
-npm.cmd run build
-```
-
-schema 核验：
-
-```powershell
-.\scripts\verify-intermind-schema.ps1
-```
-
-Stage 3 的完整部署说明、存储清单、回退步骤和验收结果见：
-
-- [部署架构与回退](docs/stage3-deployment-architecture.md)
-- [独立存储清单](docs/stage3-storage-isolation.md)
-- [Stage 3 验收报告](docs/stage3-acceptance-report.md)
-
-当前真实浏览器验收已完成账号、模型表单、源码上传 READY、JD 输入与身份持久化；由于本机没有已授权的聊天模型，真实简历解析、SSE 出题、动态追问、结束与真实报告重开仍在验收报告中明确列为待人工验收。
+见 [NOTICE](NOTICE.md)。本仓库公开源码，但未声明统一的开源许可证；第三方依赖遵循各自许可证。使用和再分发前请核实相关权利。

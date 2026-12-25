@@ -54,14 +54,12 @@ frontend/.env.*.local
 bin/
 obj/
 
-# Acceptance screenshots are local evidence; keep text/JSON reports
-acceptance/**/*.png
-acceptance/**/*.jpg
-acceptance/**/*.jpeg
-acceptance/**/*.gif
-
 # OS and editor files
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+
+# Python bytecode
+__pycache__/
+*.pyc

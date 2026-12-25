@@ -22,12 +22,7 @@
                          └──────────────────────────┘
 ```
 
-当前核实结果（2026-12-21）：
-
-- API 服务：`http://127.0.0.1:28895`
-- 二进制 SHA-256：`D871626B575CA3F1A486315D8F2B33810454B5DD2FE898D38B6DF02BA76930DE`
-- InterMind：`http://127.0.0.1:13024`
-- Stage 3 独立部署、存储与回退细节见 [stage3-deployment-architecture.md](stage3-deployment-architecture.md)。
+本地默认入口：前端 http://127.0.0.1:13024，API http://127.0.0.1:28895。具体启动、依赖与配置见 [本地部署](deployment.md)。
 
 ## 3. 前端分层
 

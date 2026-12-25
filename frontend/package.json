@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 13024",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -25,7 +24,6 @@
     "eslint-config-next": "16.5.3",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.1",
-    "typescript": "5.3.3",
-    "vitest": "5.1.2"
+    "typescript": "5.3.3"
   }
 }

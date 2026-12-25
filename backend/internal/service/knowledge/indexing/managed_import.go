@@ -346,3 +346,19 @@ func (s *ManagedService) ConfirmStopped(ctx context.Context, id string, attemptI
 	}
 	return s.apply(ctx, out, taskChange(out.State, ReleaseWriter))
 }
+
+func changeID(c TaskChange) string {
+	// A plan's exact bytes are independently verified and pinned before acceptance.
+	plan := ""
+	if c.Plan != nil {
+		plan = c.Plan.Digest
+	}
+	return digestJSON(struct {
+		Kind              ChangeKind
+		ID                string
+		Version, Executor uint64
+		Batch             int
+		Plan, Proof       string
+		AttemptID         string
+	}{c.Kind, c.ImportID, c.ExpectedVersion, c.Executor, c.Batch, plan, c.Proof, c.AttemptID})
+}

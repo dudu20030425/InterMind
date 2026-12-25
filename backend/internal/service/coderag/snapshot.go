@@ -35,25 +35,6 @@ type Boundary struct {
 	resolveLocal func(context.Context, p.Scope) (p.IndexBuild, error)
 }
 
-// NewFixtureBoundary must be called by authenticated internal composition code.
-// authenticatedOwner comes from verified identity, never a request body or LLM.
-// A nonzero uint64/Scope.Valid is structural validation, not authentication.
-func NewFixtureBoundary(r Repository, authenticatedOwner uint64, registration Registration) (*Boundary, error) {
-	if r == nil || authenticatedOwner == 0 {
-		return nil, d.ErrAuthorization
-	}
-	if !registration.Valid() {
-		return nil, d.ErrRequest
-	}
-	if !registration.Target.Fixture {
-		return nil, p.ErrProductionIndexDisabled
-	}
-	if err := p.CheckEmbeddingUse(registration.Embedding, false); err != nil {
-		return nil, err
-	}
-	return &Boundary{repository: r, owner: authenticatedOwner, registration: registration}, nil
-}
-
 func NewLocalProductionBoundary(r *repo.MySQL, authenticatedOwner uint64, index *privateindex.LocalProduction) (*Boundary, error) {
 	if r == nil || authenticatedOwner == 0 {
 		return nil, d.ErrAuthorization

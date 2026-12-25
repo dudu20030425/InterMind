@@ -39,17 +39,18 @@ func LoadConfig() (*Config, error) {
 	if !ok {
 		return nil, fmt.Errorf("获取源代码文件路径失败")
 	}
-	// currentSourceFile 格式：D:\Bear\ai-eino-agent\chatApp\tool\config.go（真实源代码路径）
 	log.Printf("✅ 源代码文件路径：%s", currentSourceFile)
 
 	// 关键修改2：向上追溯到项目根目录（按你的目录结构调整）
-	// 目录结构：config.go → chatApp/tool → chatApp → 项目根目录（D:\Bear\ai-eino-agent\）
 	toolDir := filepath.Dir(currentSourceFile) // 得到：chatApp/tool
 	chatAppDir := filepath.Dir(toolDir)        // 得到：chatApp
-	projectRootDir := filepath.Dir(chatAppDir) // 得到：项目根目录（D:\Bear\ai-eino-agent\）
+	projectRootDir := filepath.Dir(chatAppDir)
 
 	// 关键修改3：拼接项目根目录 + config.yaml（最终路径100%正确）
-	configPath := filepath.Join(projectRootDir, "config.yaml")
+	configPath := os.Getenv("INTERMIND_CONFIG_PATH")
+	if configPath == "" {
+		configPath = filepath.Join(projectRootDir, "config.yaml")
+	}
 	log.Printf("✅ 最终配置文件路径：%s", configPath)
 
 	// 下面的代码不变！
